@@ -1,0 +1,8 @@
+{
+    "id": 1,
+    "system_prompt": "You are an expert in carefully analysing the reasoning of other models on complex tasks. Your objective is to understand wether the reasoning is correct or not and, if not, to provide a useful explanation on why the reasoning is incorrect.",
+    "generation_config": {
+        "max_new_tokens": 512,
+        "temperature": 0.0
+    }
+}

@@ -1,0 +1,88 @@
+import torch
+from transformers import set_seed
+import random
+from datasets import load_dataset, Dataset
+from typing_extensions import override
+from abc import ABC, abstractmethod
+import ast
+
+torch.manual_seed(42)
+random.seed(42)
+set_seed(42)
+
+class DatasetLoader(ABC):
+    def __init__(
+            self, 
+            dataset_path: str, 
+            dataset_name: str, 
+            dataset_split: str, 
+            prompt_obj: dict
+        ) -> None:
+        self.dataset_path = dataset_path
+        self.dataset_name = dataset_name
+        self.dataset_split = dataset_split
+        self.prompt_obj = prompt_obj
+        self.ds = load_dataset(
+            path=self.dataset_path, 
+            name=self.dataset_name,
+            split=self.dataset_split
+        )
+
+    @abstractmethod
+    def format_dataset(self):
+        raise NotImplementedError
+    
+class MrGSM8KLoader(DatasetLoader):
+    def __init__(self, dataset_path, dataset_name, dataset_split, prompt_obj):
+        super().__init__(dataset_path, dataset_name, dataset_split, prompt_obj)
+    
+    def _format_user_content(
+            self, 
+            question: str,
+            model_output_steps: list,
+            **kwargs
+        ) -> str:
+
+        if isinstance(model_output_steps, str):
+            model_output_steps = ast.literal_eval(model_output_steps)
+
+        parsed_model_output_step = "\n".join(
+            [step.replace(f"Step {i+1}: ", "") for i, step in enumerate(model_output_steps)]
+        )
+
+        user_content_string = f'Question:\n{question}\n\nModel Output:\n{parsed_model_output_step}'
+        return user_content_string
+    
+    def _format_assistant_content(
+            self,
+            model_output_answer_correctness: str,
+            model_output_solution_first_error_reason: str,
+            **kwargs
+        ) -> str:
+        # if "correct" in model_output_answer_correctness:
+        #     assistant_content_string = f'Reasoning Correctness: {model_output_answer_correctness}'
+        # else:
+        #     assistant_content_string = f'Reasoning Correctness: {model_output_answer_correctness}\n\nError Explanation: {model_output_solution_first_error_reason}'
+        assistant_content_string = f'Reasoning Correctness: {model_output_answer_correctness}'
+        return assistant_content_string
+    
+    @override
+    def format_dataset(self) -> Dataset:
+        json_ds = []
+        for line in self.ds:
+            user_content = self._format_user_content(**line)
+            assistant_content = self._format_assistant_content(**line)
+            json_ds.append({
+                "messages": [
+                    {"role": "system", "content": self.prompt_obj["system_prompt"]},
+                    {"role": "user", "content": user_content},
+                    {"role": "assistant", "content": assistant_content}
+                ]
+            })
+        hf_ds = Dataset.from_list(json_ds).train_test_split(test_size=0.2, seed=42)
+        return hf_ds
+
+
+DATASET_TO_LOADER = {
+    "Mr-GSM8K": MrGSM8KLoader
+}
