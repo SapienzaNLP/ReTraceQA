@@ -59,11 +59,72 @@ class MrGSM8KLoader(DatasetLoader):
             model_output_solution_first_error_reason: str,
             **kwargs
         ) -> str:
-        # if "correct" in model_output_answer_correctness:
-        #     assistant_content_string = f'Reasoning Correctness: {model_output_answer_correctness}'
-        # else:
-        #     assistant_content_string = f'Reasoning Correctness: {model_output_answer_correctness}\n\nError Explanation: {model_output_solution_first_error_reason}'
-        assistant_content_string = f'Reasoning Correctness: {model_output_answer_correctness}'
+
+        if "wrong" in model_output_answer_correctness:
+            assistant_content_string = f'Reasoning Correctness: {model_output_answer_correctness}\n\nError Explanation:\n\n{model_output_solution_first_error_reason}'
+        else:
+            assistant_content_string = f'Reasoning Correctness: {model_output_answer_correctness}'
+        return assistant_content_string
+    
+    @override
+    def format_dataset(self) -> Dataset:
+        json_ds = []
+        for line in self.ds:
+            user_content = self._format_user_content(**line)
+            assistant_content = self._format_assistant_content(**line)
+            json_ds.append({
+                "messages": [
+                    {"role": "system", "content": self.prompt_obj["system_prompt"]},
+                    {"role": "user", "content": user_content},
+                    {"role": "assistant", "content": assistant_content}
+                ]
+            })
+        hf_ds = Dataset.from_list(json_ds).train_test_split(test_size=0.2, seed=42)
+        return hf_ds
+    
+
+class MrBenLoader(DatasetLoader):
+    def __init__(self, dataset_path, dataset_name, dataset_split, prompt_obj):
+        super().__init__(dataset_path, dataset_name, dataset_split, prompt_obj)
+    
+    def _format_user_content(
+            self, 
+            Question: str,
+            Options: str,
+            Model_Solution_Steps: list,
+            **kwargs
+        ) -> str:
+
+        if isinstance(Model_Solution_Steps, str):
+            Model_Solution_Steps = ast.literal_eval(Model_Solution_Steps)
+
+        if Options:
+            parsed_model_output_step = "\n".join(
+                [step.replace(f"Step {i+1}: ", "") for i, step in enumerate(Model_Solution_Steps)]
+            )
+            user_content_string = f'Question:\n{Question}\n\nOptions:\n{Options}\n\nModel Output:\n{parsed_model_output_step}'
+        else:
+            parsed_model_output_step = "\n".join(Model_Solution_Steps)
+            user_content_string = f'Question:\n{Question}\n\nModel Output:\n{parsed_model_output_step}'
+        
+        return user_content_string
+    
+    def _format_assistant_content(
+            self,
+            Model_Solution_Error_Reason: str,
+            Model_Solution_Correctness: str,
+            **kwargs
+        ) -> str:
+
+        if isinstance(Model_Solution_Error_Reason, str):
+            Model_Solution_Error_Reason = ast.literal_eval(Model_Solution_Error_Reason)
+        Model_Solution_Error_Reason = [m.strip() for m in Model_Solution_Error_Reason]
+        Model_Solution_Error_Reason = "\n".join(Model_Solution_Error_Reason)
+
+        if "incorrect" in Model_Solution_Correctness:
+            assistant_content_string = f'Reasoning Correctness: {Model_Solution_Correctness}\n\nError Explanation:\n\n{Model_Solution_Error_Reason}'
+        else:
+            assistant_content_string = f'Reasoning Correctness: {Model_Solution_Correctness}'
         return assistant_content_string
     
     @override
@@ -84,5 +145,6 @@ class MrGSM8KLoader(DatasetLoader):
 
 
 DATASET_TO_LOADER = {
-    "Mr-GSM8K": MrGSM8KLoader
+    "Mr-GSM8K": MrGSM8KLoader,
+    "Mr-Ben": MrBenLoader
 }

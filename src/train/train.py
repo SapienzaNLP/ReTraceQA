@@ -40,7 +40,7 @@ def sft(
         per_device_eval_batch_size=1,
         do_eval=True,
         eval_strategy="epoch",
-        num_train_epochs=1,
+        num_train_epochs=3,
         save_strategy="best",
         metric_for_best_model="eval_loss",
         output_dir=output_dir

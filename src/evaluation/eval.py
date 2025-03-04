@@ -39,7 +39,7 @@ def sft(
     all_golds = []
     all_outputs = []
     for line in dataset:
-        all_golds.append(line["messages"][-1])
+        all_golds.append(line["messages"][-1]["content"].split("Correctness: ")[1].strip())
         inputs = tokenizer.apply_chat_template(
             line["messages"][:-1],
             return_tensors="pt",
@@ -59,7 +59,7 @@ def sft(
             model_outputs.sequences[0][inputs[0].shape[0] :],
             skip_special_tokens=True,
         )
-        all_outputs.append(generated_text)
+        all_outputs.append(generated_text.split("Correctness: ")[1].strip())
     stats.mean([1 if g == o else 0 for g, o in zip(all_golds, all_outputs)])
 
 if __name__ == "__main__":
