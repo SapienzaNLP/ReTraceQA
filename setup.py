@@ -26,6 +26,7 @@ To create the package for pypi.
 9. Copy the release notes from RELEASE.md to the tag in github once everything is looking hunky-dory.
 10. Run `make post-release` (or `make post-patch` for a patch release).
 """
+
 from collections import defaultdict
 
 import setuptools
@@ -87,7 +88,7 @@ def parse_requirements_file(
 
 # Load requirements.
 install_requirements, extras, find_links = parse_requirements_file(
-    "requirements.txt", #allowed_extras=allowed_extras
+    "requirements.txt",  # allowed_extras=allowed_extras
 )
 
 # version.py defines the VERSION and VERSION_SHORT variables.

@@ -5,6 +5,7 @@ notebooks
 /data/*
 runs/*
 outputs/
+wandb
 
 # Distribution / packaging
 .Python

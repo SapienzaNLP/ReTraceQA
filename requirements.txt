@@ -5,3 +5,9 @@ accelerate
 jsonlines
 trl
 peft
+vllm
+wandb
+evaluate
+loguru
+scikit-learn
+flash_attn==2.7.2.post1
