@@ -21,7 +21,6 @@ def set_seeds(seed: int = 42):
 def load_config(config_path: str):
     with open(config_path, "r") as f:
         config = yaml.safe_load(f)
-        config["training_arguments"]["learning_rate"] = float(config["training_arguments"]["learning_rate"])
     return config
 
 
