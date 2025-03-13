@@ -5,7 +5,9 @@ notebooks
 /data/*
 runs/*
 outputs/
+/evaluation/
 wandb
+/reward*/
 
 # Distribution / packaging
 .Python

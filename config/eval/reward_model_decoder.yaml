@@ -1,0 +1,13 @@
+# config.yaml
+seed: 42
+# system_prompt: "You are an expert in carefully analyzing the reasoning of other models on complex tasks. Your objective is to determine whether, given an input question, two subsequent reasoning steps are correct or not."
+system_prompt: "You are an expert in carefully analyzing the reasoning of other models on complex tasks. Your objective is to determine whether, given an input question and a series of reasoning steps, the reasoning steps are correct or wrong."
+output_dir: evaluation/reward_model_decoder
+is_peft: False
+dataset:
+  path: Randolphzeng/Mr-GSM8K
+  name: default
+  split: test
+  strategy: standard
+  sampling: downsampling
+  test_size: 0.2
