@@ -77,15 +77,16 @@ def reward_model_decoder_eval(
         sampling=sampling
     )["test"]
 
-    if "oversampling" in sampling:
-        unique_dataset = []
-        seen = set()
-        for data in dataset:
-            data_tuple = tuple(frozenset(item.items()) for item in data["messages"])
-            if data_tuple not in seen:
-                seen.add(data_tuple)
-                unique_dataset.append(data)
-        dataset = unique_dataset
+    if sampling is not None:
+        if "oversampling" in sampling:
+            unique_dataset = []
+            seen = set()
+            for data in dataset:
+                data_tuple = tuple(frozenset(item.items()) for item in data["messages"])
+                if data_tuple not in seen:
+                    seen.add(data_tuple)
+                    unique_dataset.append(data)
+            dataset = unique_dataset
     
     model = AutoModelForCausalLM.from_pretrained(
         ckpt_path, 
