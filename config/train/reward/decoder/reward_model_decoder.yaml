@@ -1,15 +1,19 @@
 # config.yaml
 seed: 42
 model_name: Qwen/Qwen2.5-0.5B-Instruct
+## Prompt for 'step_pairs' Mr-GSM8K
 # system_prompt: "You are an expert in carefully analyzing the reasoning of other models on complex tasks. Your objective is to determine whether, given an input question, two subsequent reasoning steps are correct or not."
-system_prompt: "You are an expert in carefully analyzing the reasoning of other models on complex tasks. Your objective is to determine whether, given an input question and a series of reasoning steps, the reasoning steps are correct or wrong."
+## Prompt for 'standard' Mr-GSM8K
+# system_prompt: "You are an expert in carefully analyzing the reasoning of other models on complex tasks. Your objective is to determine whether, given an input question and a series of reasoning steps, the reasoning steps are correct or wrong."
+## Prompt for 'standard' Mr-Ben
+system_prompt: "You are an expert in carefully analyzing the reasoning of other models on complex tasks. Your objective is to determine whether, given an input question, a set of options and a series of reasoning steps, the reasoning steps are correct or wrong."
 
 # You can define paths to your training and evaluation data here, 
 # or any other dataset-related configurations you need
 dataset:
-  path: Randolphzeng/Mr-GSM8K
+  path: Randolphzeng/Mr-Ben
   name: default
-  split: test
+  split: train
   strategy: standard
   sampling: null
   test_size: 0.2
@@ -27,7 +31,7 @@ training_arguments:
   load_best_model_at_end: true
   metric_for_best_model: eval_loss
   report_to: wandb
-  run_name: reward-Mr-GSM8K-Qwen2.5-0.5B-Instruct
+  run_name: reward-Mr-Ben-Qwen2.5-0.5B-Instruct
   output_dir: reward_model_decoder
   
 is_peft: False

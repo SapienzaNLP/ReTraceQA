@@ -170,84 +170,128 @@ class MrBenLoaderDec(DatasetLoaderReward):
         super().__init__(dataset_path, dataset_name, dataset_split, seed, test_size, system_prompt)
 
     def _format_user_content(
-        self, concatenated_text: tuple
+        self, 
+        concatenated_text: tuple,
+        strategy: str
     ) -> str:
-        question = concatenated_text[0]
-        options = concatenated_text[1]
-        first_step = concatenated_text[2]
-        second_step = None
-
-        if len(concatenated_text) == 4:
-            second_step = concatenated_text[3]
         
-        if options:
+        user_content_string = None
+
+        if "standard" in strategy:
+            question, options, steps = concatenated_text
             user_content_string = (
-                f"Question:\n{question}\n\nOptions:{options}\n\n{first_step}\n\n{second_step}" if second_step else f"Question:\n{question}\n\nOptions:{options}\n\n{first_step}"
+                f"Question:\n{question}\n\nOptions:\n{options}\n\nReasoning Steps:\n{"\n".join(steps)}"
             )
-        else:
-            user_content_string = (
-                f"Question:\n{question}\n\n{first_step}\n\n{second_step}" if second_step else f"Question:\n{question}\n\n{first_step}"
-            )
+
+        elif "step_pairs" in strategy:
+            question = concatenated_text[0]
+            options = concatenated_text[1]
+            first_step = concatenated_text[2]
+            second_step = None
+
+            if len(concatenated_text) == 4:
+                second_step = concatenated_text[3]
+            
+            if options:
+                user_content_string = (
+                    f"Question:\n{question}\n\nOptions:\n{options}\n\nReasoning Steps:\n{first_step}\n{second_step}" if second_step else f"Question:\n{question}\n\nOptions:\n{options}\n\nReasoning Steps:\n{first_step}"
+                )
+            else:
+                user_content_string = (
+                    f"Question:\n{question}\n\nReasoning Steps:\n{first_step}\n{second_step}" if second_step else f"Question:\n{question}\n\nReasoning Steps:\n{first_step}"
+                )
 
         return user_content_string
+    
 
     def _format_assistant_content(
         self,
         label: int,
     ) -> str:
+        
         label_string = "correct" if label else "incorrect"
-
         assistant_content_string = f"Reasoning Correctness: {label_string}"
         return assistant_content_string
 
+
     @override
-    def format_dataset(self) -> Dataset:
+    def format_dataset(self, strategy: str = "standard", sampling: str = None) -> Dataset:        
         concatenated_texts = []
         labels = []
         for question, options, solution_correctness, steps, first_error_step in zip(
             self.ds["Question"],
             self.ds["Options"],
             self.ds["Model_Solution_Correctness"],
-            self.ds["Molde_Solution_Steps"],
+            self.ds["Model_Solution_Steps"],
             self.ds["Model_Solution_First_Error_Step"]
         ):
-            if "correct" == solution_correctness:
-                for i in range(len(steps) - 1):
-                    concatenated_texts.append((question,  options, steps[i], steps[i + 1]))
-                    labels.append(1)
-            elif "incorrect" == solution_correctness:
-                first_error_step = int(first_error_step)
-                if first_error_step == 1:
-                    concatenated_texts.append((question, options, steps[0]))
-                    labels.append(0)
-                else:
-                    for i in range(first_error_step - 1):
-                        concatenated_texts.append((question, options, steps[i], steps[i + 1]))
-                        labels.append(0) if i == first_error_step - 2 else labels.append(1)
+            # Learning the reasoning correctness from the whole input.
+            if "standard" in strategy:
+                concatenated_texts.append((question, options, steps))
+                labels.append(1) if "correct" == solution_correctness else labels.append(0)
 
-        # Perform random oversampling of the instances with labels=0
-        positive_indices = [i for i, label in enumerate(labels) if label == 1]
-        negative_indices = [i for i, label in enumerate(labels) if label == 0]
+            # Learning the reasoning correctnes from pairs of steps.
+            elif "step_pairs" in strategy:
+                if "correct" == solution_correctness:
+                    for i in range(len(steps) - 1):
+                        concatenated_texts.append((question,  options, steps[i], steps[i + 1]))
+                        labels.append(1)
+                elif "incorrect" == solution_correctness:
+                    first_error_step = int(first_error_step)
+                    if first_error_step == 1:
+                        concatenated_texts.append((question, options, steps[0]))
+                        labels.append(0)
+                    else:
+                        for i in range(first_error_step - 1):
+                            concatenated_texts.append((question, options, steps[i], steps[i + 1]))
+                            labels.append(0) if i == first_error_step - 2 else labels.append(1)
 
-        # Determine the number of samples to match
-        num_positive_samples = len(positive_indices)
-        num_negative_samples = len(negative_indices)
+        if sampling is not None:
+            if "oversampling" in sampling:
+                # Perform random oversampling of the instances with labels=0
+                positive_indices = [i for i, label in enumerate(labels) if label == 1]
+                negative_indices = [i for i, label in enumerate(labels) if label == 0]
 
-        # Oversample negative samples to match the number of positive samples
-        if num_negative_samples < num_positive_samples:
-            oversampled_negative_indices = random.choices(negative_indices, k=num_positive_samples - num_negative_samples)
-            negative_indices.extend(oversampled_negative_indices)
+                # Determine the number of samples to match
+                num_positive_samples = len(positive_indices)
+                num_negative_samples = len(negative_indices)
 
-        # Combine the indices and sort them
-        selected_indices = sorted(positive_indices + negative_indices)
+                # Oversample negative samples to match the number of positive samples
+                if num_negative_samples < num_positive_samples:
+                    oversampled_negative_indices = random.choices(negative_indices, k=num_positive_samples - num_negative_samples)
+                    negative_indices.extend(oversampled_negative_indices)
 
-        # Filter concatenated_texts and labels based on selected indices
-        concatenated_texts = [concatenated_texts[i] for i in selected_indices]
-        labels = [labels[i] for i in selected_indices]
+                # Combine the indices and sort them
+                selected_indices = sorted(positive_indices + negative_indices)
+
+                # Filter concatenated_texts and labels based on selected indices
+                concatenated_texts = [concatenated_texts[i] for i in selected_indices]
+                labels = [labels[i] for i in selected_indices]
+        
+            elif "downsampling" in sampling:
+                # Perform random undersampling of the instances with labels=1
+                positive_indices = [i for i, label in enumerate(labels) if label == 1]
+                negative_indices = [i for i, label in enumerate(labels) if label == 0]
+
+                # Determine the number of samples to match
+                num_positive_samples = len(positive_indices)
+                num_negative_samples = len(negative_indices)
+
+                # Undersample positive samples to match the number of negative samples
+                if num_positive_samples > num_negative_samples:
+                    undersampled_positive_indices = random.sample(positive_indices, num_negative_samples)
+                    positive_indices = undersampled_positive_indices
+
+                # Combine the indices and sort them
+                selected_indices = sorted(positive_indices + negative_indices)
+
+                # Filter concatenated_texts and labels based on selected indices
+                concatenated_texts = [concatenated_texts[i] for i in selected_indices]
+                labels = [labels[i] for i in selected_indices]
 
         json_ds = []
         for concatenated_text, label in zip(concatenated_texts, labels):
-            user_content = self._format_user_content(concatenated_text)
+            user_content = self._format_user_content(concatenated_text, strategy=strategy)
             assistant_content = self._format_assistant_content(label)
             json_ds.append(
                 {
