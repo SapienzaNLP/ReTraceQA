@@ -8,7 +8,7 @@ import torch
 from peft import LoraConfig
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from trl import SFTConfig, SFTTrainer
-from src.data.reward_collator import RewardModelCollator
+from src.data.reward_collator import RewardModelDecoderCollator
 from src.data.reward_data_loader import DATASET_TO_LOADER
 
 import os
@@ -84,7 +84,7 @@ def train_reward_model(config_path: str):
         train_dataset=dataset["train"],
         eval_dataset=dataset["test"],
         args=training_args,
-        data_collator=RewardModelCollator(tokenizer=tokenizer),
+        data_collator=RewardModelDecoderCollator(tokenizer=tokenizer),
         peft_config=peft_config,
     )
     
