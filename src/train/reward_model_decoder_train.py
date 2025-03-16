@@ -61,7 +61,6 @@ def train_reward_model(config_path: str):
     model = AutoModelForCausalLM.from_pretrained(
         config["model_name"],
         torch_dtype=torch.bfloat16,
-        device_map="cuda",
         attn_implementation="flash_attention_2"
     )
     

@@ -33,7 +33,7 @@ def accuracy(ground_truth: list, generated_text: list):
     for i, (label, model_prediction) in enumerate(zip(ground_truth, generated_text)):
         try:
             label = label.split("Correctness: ")[1].strip()
-            model_prediction = model_prediction.split("Correctness: ")[1].strip()
+            model_prediction = model_prediction.split("Correctness: ")[1].split("\n")[0].strip()
         except:
             logger.warning(f'Pattern "Correctness: " not found at index {i}')
         if label == model_prediction:
