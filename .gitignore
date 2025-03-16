@@ -8,6 +8,7 @@ outputs/
 /evaluation/
 wandb
 /reward*/
+models/
 
 # Distribution / packaging
 .Python
