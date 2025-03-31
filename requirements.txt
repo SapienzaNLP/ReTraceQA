@@ -11,3 +11,4 @@ evaluate
 loguru
 scikit-learn
 flash_attn==2.7.2.post1
+git+https://github.com/Andrew-Wyn/xFinder.git@decode-fix
