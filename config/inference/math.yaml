@@ -1,0 +1,14 @@
+seed: 42
+system_prompt: "You are an expert in solving mathematical problems. Given an input problem, provide a step-by-step solution where each step is separated by '\n\n'. Generate only the steps. Finally, provide your final answer after '###Answer:'"
+output_dir: inference
+
+sampling_params:
+  temperature: 0.7
+  top_p: 0.95
+  n: 10
+  max_tokens: 2048
+
+dataset:
+  path: EleutherAI/hendrycks_math
+  name: main
+  split: train

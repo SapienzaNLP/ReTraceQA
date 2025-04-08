@@ -9,8 +9,8 @@ outputs/
 wandb
 /reward*/
 models/
-inference/
-api
+/inference/
+/api
 
 # Distribution / packaging
 .Python

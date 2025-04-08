@@ -1,9 +1,9 @@
-# config.yaml
 seed: 42
+wandb_project: reward
+wandb_entity: reasoning-EMNLP-2025
+
 model_name: answerdotai/ModernBERT-large
 
-# You can define paths to your training and evaluation data here, 
-# or any other dataset-related configurations you need
 dataset:
   path: Randolphzeng/Mr-Ben
   name: default
@@ -17,7 +17,7 @@ training_arguments:
   per_device_train_batch_size: 8
   per_device_eval_batch_size: 8
   learning_rate: 2.0e-5
-  num_train_epochs: 15
+  num_train_epochs: 5
   eval_strategy: epoch
   logging_strategy: steps
   logging_steps: 1
@@ -25,5 +25,4 @@ training_arguments:
   load_best_model_at_end: true
   metric_for_best_model: eval_accuracy
   report_to: wandb
-  run_name: reward-Mr-Ben-ModernBERT-large
-  output_dir: reward_model_encoder
+  output_dir: models/reward_model_encoder

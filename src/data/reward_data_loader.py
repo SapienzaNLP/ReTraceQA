@@ -218,12 +218,14 @@ class MrBenLoaderDec(DatasetLoaderReward):
     def format_dataset(self, strategy: str = "standard", sampling: str = None) -> Dataset:        
         concatenated_texts = []
         labels = []
-        for question, options, solution_correctness, steps, first_error_step in zip(
+        ground_truths = []
+        for question, options, solution_correctness, steps, first_error_step, ground_truth_answer in zip(
             self.ds["Question"],
             self.ds["Options"],
             self.ds["Model_Solution_Correctness"],
             self.ds["Model_Solution_Steps"],
-            self.ds["Model_Solution_First_Error_Step"]
+            self.ds["Model_Solution_First_Error_Step"],
+            self.ds["Ground_Truth_Answer"]
         ):
             # Learning the reasoning correctness from the whole input.
             if "standard" in strategy:
@@ -246,6 +248,8 @@ class MrBenLoaderDec(DatasetLoaderReward):
                             concatenated_texts.append((question, options, steps[i], steps[i + 1]))
                             labels.append(0) if i == first_error_step - 2 else labels.append(1)
 
+            ground_truths.append(ground_truth_answer)
+
         if sampling is not None:
             if "oversampling" in sampling:
                 # Perform random oversampling of the instances with labels=0
@@ -267,6 +271,7 @@ class MrBenLoaderDec(DatasetLoaderReward):
                 # Filter concatenated_texts and labels based on selected indices
                 concatenated_texts = [concatenated_texts[i] for i in selected_indices]
                 labels = [labels[i] for i in selected_indices]
+                ground_truths = [ground_truths[i] for i in selected_indices]
         
             elif "downsampling" in sampling:
                 # Perform random undersampling of the instances with labels=1
@@ -288,9 +293,10 @@ class MrBenLoaderDec(DatasetLoaderReward):
                 # Filter concatenated_texts and labels based on selected indices
                 concatenated_texts = [concatenated_texts[i] for i in selected_indices]
                 labels = [labels[i] for i in selected_indices]
+                ground_truths = [ground_truths[i] for i in selected_indices]
 
         json_ds = []
-        for concatenated_text, label in zip(concatenated_texts, labels):
+        for concatenated_text, label, ground_truth in zip(concatenated_texts, labels, ground_truths):
             user_content = self._format_user_content(concatenated_text, strategy=strategy)
             assistant_content = self._format_assistant_content(label)
             json_ds.append(
@@ -299,7 +305,10 @@ class MrBenLoaderDec(DatasetLoaderReward):
                         {"role": "system", "content": self.system_prompt},
                         {"role": "user", "content": user_content},
                         {"role": "assistant", "content": assistant_content},
-                    ]
+                    ],
+                    "additional_data": {
+                        "ground_truth_label": ground_truth
+                    }
                 }
             )
         hf_ds = Dataset.from_list(json_ds).train_test_split(test_size=self.test_size, seed=self.seed)

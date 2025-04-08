@@ -1,0 +1,41 @@
+seed: 42
+wandb_project: grpo
+wandb_entity: reasoning-EMNLP-2025
+
+model_name: Qwen/Qwen2.5-0.5B-Instruct
+system_prompt: "Please reason step by step, and put your final answer within \\boxed{}."
+
+dataset:
+  path: openai/gsm8k
+  name: main
+  split: train
+  test_size: 0.2
+
+# Training arguments for the Hugging Face Trainer
+training_arguments:
+  max_prompt_length: 128
+  max_completion_length: 512
+  num_generations: 4
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 4
+  learning_rate: 1.0e-5
+  num_train_epochs: 4
+  eval_strategy: epoch
+  logging_strategy: steps
+  logging_steps: 1
+  save_strategy: epoch
+  load_best_model_at_end: true
+  metric_for_best_model: eval_loss
+  report_to: wandb
+  output_dir: models/grpo
+
+
+# PEFT arguments for the Hugging Face Trainer
+is_peft: False
+# peft_arguments:
+#   r: 16
+#   lora_alpha: 16
+#   lora_dropout: 0.05
+#   target_modules: ["q_proj", "k_proj", "v_proj"]
+#   modules_to_save: ["lm_head"]
+#   task_type: "CAUSAL_LM"

@@ -1,0 +1,11 @@
+seed: 42
+output_dir: evaluation/xfinder_eval
+xfinder_model: xFinder-llama38it
+
+dataset:
+  path: Randolphzeng/Mr-Ben
+  name: default
+  split: train
+  strategy: standard
+  sampling: null
+  test_size: 0.2

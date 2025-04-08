@@ -1,6 +1,7 @@
 import os
 import csv
 import yaml
+import json
 import torch
 import random
 import torch
@@ -28,19 +29,14 @@ def load_config(config_path: str):
     return config
 
 
-def accuracy(ground_truth: list, generated_text: list):
-    accuracy = []
-    for i, (label, model_prediction) in enumerate(zip(ground_truth, generated_text)):
-        try:
-            label = label.split("Correctness: ")[1].strip()
-            model_prediction = model_prediction.split("Correctness: ")[1].split("\n")[0].strip()
-        except:
-            logger.warning(f'Pattern "Correctness: " not found at index {i}')
-        if label == model_prediction:
-            accuracy.append(1)
-        else:
-            accuracy.append(0)
-    return stats.mean(accuracy)
+def accuracy(ground_truth: str, generated_text: str, index: int):
+    try:
+        label = ground_truth.split("Correctness: ")[1].strip()
+        model_prediction = generated_text.split("Correctness: ")[1].split("\n")[0].strip()
+    except:
+        logger.warning(f'Pattern "Correctness: " not found at index {index}')
+        return 0
+    return 1 if label == model_prediction else 0
 
 
 def reward_model_decoder_eval(
@@ -106,13 +102,24 @@ def reward_model_decoder_eval(
 
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
+    
+    output_path_tsv = None
+    output_path_json = None
+    if "checkpoint" in ckpt_path:
+        ## Fine tuned model: model_name + ckpt
+        output_path_tsv = f"{output_dir}/{dataset_alias}/{ckpt_path.split("/")[-2]}_{ckpt_path.split("/")[-1]}.tsv"
+        output_path_json = f"{output_dir}/{dataset_alias}/{ckpt_path.split("/")[-2]}_{ckpt_path.split("/")[-1]}.json"
+    else:
+        ## Zero-shot model: model_name without ckpt
+        output_path_tsv = f"{output_dir}/{dataset_alias}/{ckpt_path.split("/")[-1]}.tsv"
+        output_path_json = f"{output_dir}/{dataset_alias}/{ckpt_path.split("/")[-1]}.json"
 
-    with open(f"{output_dir}/{dataset_alias}_{ckpt_path.split("/")[-1]}.tsv", "w") as f:
-        writer = csv.writer(f, delimiter="\t")
-        writer.writerow(["input_sample", "gold_answer", "model_output"])
-        ground_truth = []
-        generated_texts = []
-        for line in tqdm(dataset, total=len(dataset)):
+
+    with open(output_path_tsv, "w") as f_tsv, open(output_path_json, "w") as f_json:
+        writer = csv.writer(f_tsv, delimiter="\t")
+        writer.writerow(["input_sample", "gold_answer", "model_output", "accuracy"])
+        accuracies = []
+        for i, line in tqdm(enumerate(dataset), total=len(dataset)):
             inputs = tokenizer.apply_chat_template(
                 line["messages"][:-1],
                 return_tensors="pt",
@@ -133,11 +140,20 @@ def reward_model_decoder_eval(
                 skip_special_tokens=True,
             )
 
-            ground_truth.append(line["messages"][-1]["content"])
-            generated_texts.append(generated_text)
+            ground_truth = line["messages"][-1]["content"]
 
-            writer.writerow([line["messages"][1]["content"], line["messages"][-1]["content"], generated_text])
-        logger.info(accuracy(ground_truth, generated_texts))
+            acc = accuracy(
+                ground_truth=ground_truth, 
+                generated_text=generated_text,
+                index=i
+            )
+
+            accuracies.append(acc)
+
+            writer.writerow([line["messages"][1]["content"], line["messages"][-1]["content"], generated_text, acc])
+        avg_acc = stats.mean(accuracies)
+        json.dump({"average_accuracy": avg_acc}, fp=f_json)
+        logger.info(avg_acc)
 
 
 if __name__ == "__main__":

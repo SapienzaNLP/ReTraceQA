@@ -1,3 +1,4 @@
+import os
 import yaml
 import torch
 import random
@@ -8,8 +9,6 @@ from transformers import AutoTokenizer, AutoModelForSequenceClassification, Trai
 from src.data.reward_data_loader import DATASET_TO_LOADER
 from src.data.reward_collator import RewardModelEncoderCollator
 
-import os
-os.environ["TOKENIZERS_PARALLELISM"] = "true"
 
 def set_seeds(seed: int = 42):
     random.seed(seed)
@@ -45,6 +44,10 @@ def train_reward_model(config_path: str):
 
     config = load_config(config_path=config_path)
 
+    os.environ["TOKENIZERS_PARALLELISM"] = "true"
+    os.environ["WANDB_PROJECT"] = config["wandb_project"]
+    os.environ["WANDB_ENTITY"] = config["wandb_entity"]
+
     seed = config["seed"]
     dataset_path = config["dataset"]["path"]
     dataset_name = config["dataset"]["name"]
@@ -69,7 +72,14 @@ def train_reward_model(config_path: str):
         sampling=sampling
     )
 
+    test_dataset = dataset["test"]
+    ## Create train-eval split for model selection
+    train_eval_dataset = dataset["train"].train_test_split(seed=seed, test_size=0.1)
+    train_dataset = train_eval_dataset["train"]
+    eval_dataset = train_eval_dataset["test"]
+
     model_name = config["model_name"]
+    model_alias = model_name.split("/")[-1]
 
     if "ModernBERT" in model_name:
         tokenizer = AutoTokenizer.from_pretrained(model_name)
@@ -85,14 +95,18 @@ def train_reward_model(config_path: str):
             num_labels=2
         )
 
-    tokenized_train = dataset["train"].map(
+    tokenized_train = train_dataset.map(
         lambda batch: tokenize_fn(batch, tokenizer), 
         batched=True
     )
-    tokenized_eval = dataset["test"].map(
+    tokenized_eval = eval_dataset.map(
         lambda batch: tokenize_fn(batch, tokenizer), 
         batched=True
     )
+
+    config["training_arguments"]["run_name"] = f'reward-{dataset_alias}-{model_alias}'
+    config["training_arguments"]["output_dir"] = os.path.join(config["training_arguments"]["output_dir"], dataset_alias, model_alias)
+    best_model_path = os.path.join(config["training_arguments"]["output_dir"], "checkpoint_best")
 
     training_args = TrainingArguments(**config["training_arguments"])
 
@@ -107,6 +121,7 @@ def train_reward_model(config_path: str):
     )
 
     trainer.train()
+    trainer.save_model(output_dir=best_model_path)
 
 if __name__ == "__main__":
     parser = ArgumentParser(description="Train a reward model to classify a reasoning between correct/incorrect.")

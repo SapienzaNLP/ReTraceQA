@@ -14,12 +14,14 @@ set_seed(42)
 
 class DatasetLoader(ABC):
     def __init__(
-        self, dataset_path: str, dataset_name: str, dataset_split: str, prompt_obj: dict
+        self, dataset_path: str, dataset_name: str, dataset_split: str, system_prompt:str, test_size: float, seed: str
     ) -> None:
         self.dataset_path = dataset_path
         self.dataset_name = dataset_name
         self.dataset_split = dataset_split
-        self.prompt_obj = prompt_obj
+        self.system_prompt = system_prompt
+        self.test_size = test_size
+        self.seed = seed
         self.ds = load_dataset(
             path=self.dataset_path, name=self.dataset_name, split=self.dataset_split
         )
@@ -28,6 +30,74 @@ class DatasetLoader(ABC):
     def format_dataset(self):
         raise NotImplementedError
 
+
+class GSM8KLoader(DatasetLoader):
+    def __init__(self, dataset_path, dataset_name, dataset_split, system_prompt, test_size, seed):
+        super().__init__(dataset_path, dataset_name, dataset_split, system_prompt, test_size, seed)
+
+    def _format_user_content(
+        self, question: str, **kwargs
+    ) -> str:
+        return question
+
+    def _format_assistant_content(
+        self,
+        answer: str,
+        **kwargs,
+    ) -> str:
+        return answer
+
+    @override
+    def format_dataset(self) -> Dataset:
+        json_ds = []
+        for line in self.ds:
+            user_content = self._format_user_content(**line)
+            assistant_content = self._format_assistant_content(**line)
+            json_ds.append(
+                {
+                    "prompt": [
+                        {"role": "system", "content": self.system_prompt},
+                        {"role": "user", "content": user_content}
+                    ],
+                    "answer": assistant_content
+                }
+            )
+        hf_ds = Dataset.from_list(json_ds).train_test_split(test_size=self.test_size, seed=self.seed)
+        return hf_ds
+
+class MATHLoader(DatasetLoader):
+    def __init__(self, dataset_path, dataset_name, dataset_split, system_prompt, test_size, seed):
+        super().__init__(dataset_path, dataset_name, dataset_split, system_prompt, test_size, seed)
+
+    def _format_user_content(
+        self, question: str, **kwargs
+    ) -> str:
+        return question
+
+    def _format_assistant_content(
+        self,
+        answer: str,
+        **kwargs,
+    ) -> str:
+        return answer
+
+    @override
+    def format_dataset(self) -> Dataset:
+        json_ds = []
+        for line in self.ds:
+            user_content = self._format_user_content(**line)
+            assistant_content = self._format_assistant_content(**line)
+            json_ds.append(
+                {
+                    "prompt": [
+                        {"role": "system", "content": self.system_prompt},
+                        {"role": "user", "content": user_content}
+                    ],
+                    "answer": assistant_content
+                }
+            )
+        hf_ds = Dataset.from_list(json_ds).train_test_split(test_size=self.test_size, seed=self.seed)
+        return hf_ds
 
 class MrGSM8KLoader(DatasetLoader):
     def __init__(self, dataset_path, dataset_name, dataset_split, prompt_obj):
@@ -169,4 +239,8 @@ class MrBenLoader(DatasetLoader):
         return hf_ds
 
 
-DATASET_TO_LOADER = {"Mr-GSM8K": MrGSM8KLoader, "Mr-Ben": MrBenLoader}
+DATASET_TO_LOADER = {
+    "Mr-GSM8K": MrGSM8KLoader, 
+    "Mr-Ben": MrBenLoader,
+    "gsm8k": GSM8KLoader
+}
