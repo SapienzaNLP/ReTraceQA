@@ -1,0 +1,20 @@
+seed: 42
+system_prompt: "You are an expert in commonsense question answering. You are given as input a question and a set of choices. First, provide the reasoning process to answer the question. Finally, provide your final answer."
+output_dir: inference
+
+sampling_params:
+  temperature: 0.7
+  top_p: 0.95
+  n: 11
+  max_tokens: 2048
+
+# sampling_params:
+#   do_sample: true
+#   temperature: 0.7
+#   num_return_sequences: 11
+#   max_new_tokens: 2048
+
+dataset:
+  path: allenai/ai2_arc
+  name: ARC-Challenge
+  split: test

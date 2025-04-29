@@ -2,7 +2,7 @@ seed: 42
 #system_prompt: "You are an expert in commonsense question answering. Given a boolean input question (e.g., answers can only be 'true' or 'false'), answer the question by providing a step-by-step reasoning process where each step is separated by '\n\n'. First, generate the reasoning steps. Finally, provide your final answer after '###Answer:'"
 #system_prompt: "You are an expert in commonsense question answering. You are given as input a question. First, provide the reasoning process to answer the question. Finally, provide your final answer using exactly the following format: 'Answer: {true/false}'. The answer can only be 'true' or 'false'."
 system_prompt: "You are an expert in commonsense question answering. You are given as input a yes/no question. First, provide the reasoning process to answer the question. Finally, provide your final answer as 'yes' or 'no'."
-output_dir: inference_nosteps
+output_dir: inference
 
 sampling_params:
   temperature: 0.7
