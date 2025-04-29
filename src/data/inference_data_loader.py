@@ -23,6 +23,45 @@ class InferenceDatasetLoader(ABC):
     @abstractmethod
     def format_dataset(self):
         raise NotImplementedError
+    
+
+class ARCLoader(InferenceDatasetLoader):
+    def __init__(self, dataset_path, dataset_name, dataset_split, system_prompt):
+        super().__init__(dataset_path, dataset_name, dataset_split, system_prompt)
+
+        # name is used here
+
+        self.ds = load_dataset(
+            path=self.dataset_path, name=dataset_name, split=self.dataset_split
+        )
+
+    def _format_user_content(
+        self, question: str, choices:list, **kwargs
+    ) -> str:
+        
+        user_content = f"Question:\n{question}\n\nChoices:\n{'\n'.join(label + '. ' + text for label, text in zip(choices['label'], choices['text']))}"
+
+        return user_content
+
+    @override
+    def format_dataset(self) -> Dataset:
+        json_ds = []
+        for line in self.ds:
+            user_content = self._format_user_content(**line)
+            json_ds.append(
+                {
+                    "prompt": [
+                        {"role": "system", "content": self.system_prompt},
+                        {"role": "user", "content": user_content}
+                    ],
+                    "id": line["id"],
+                    "question": line["question"],
+                    "choices": line["choices"],
+                    "answer": line["answerKey"]
+                }
+            )
+
+        return Dataset.from_list(json_ds)
 
 
 class CSQALoader(InferenceDatasetLoader):
@@ -178,6 +217,7 @@ class SQALoader(InferenceDatasetLoader):
         return Dataset.from_list(json_ds)
 
 DATASET_TO_LOADER = {
+    "ai2_arc": ARCLoader,
     "commonsense_qa": CSQALoader,
     "openbookqa": OBQALoader,
     "qasc": QASCLoader,
