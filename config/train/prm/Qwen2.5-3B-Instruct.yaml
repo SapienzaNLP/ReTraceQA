@@ -1,0 +1,38 @@
+seed: 42
+wandb_project: grpo
+wandb_entity: reasoning-EMNLP-2025
+
+model_name: Qwen/Qwen2.5-7B-Instruct
+system_prompt: "Please reason step by step"
+
+dataset:
+  path: Qwen/ProcessBench
+  name: default
+  split: gsm8k
+  test_size: 0.2
+
+# Training arguments for the Hugging Face Trainer
+training_arguments:
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  learning_rate: 1.0e-5
+  num_train_epochs: 1
+  eval_strategy: epoch
+  logging_strategy: steps
+  logging_steps: 1
+  save_strategy: epoch
+  load_best_model_at_end: true
+  metric_for_best_model: eval_loss
+  report_to: wandb
+  output_dir: models/prm_training
+  bf16: True
+
+# PEFT arguments for the Hugging Face Trainer
+is_peft: True
+
+peft_arguments:
+  r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+  target_modules: ["q_proj", "k_proj", "v_proj"]
+  task_type: "CAUSAL_LM"

@@ -8,7 +8,7 @@ outputs/
 /evaluation/
 wandb
 /reward*/
-models/
+/models/
 /inference/
 /api
 

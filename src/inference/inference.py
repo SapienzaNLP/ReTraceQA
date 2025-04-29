@@ -51,6 +51,7 @@ def load_huggingface_model(model_path):
 def generate_data(
     model_name: str,
     config_path: str,
+    limit_samples: str,
     device: str
 ) -> None:
 
@@ -95,6 +96,8 @@ def generate_data(
     with jsonlines.open(output_path_jsonl, "w") as f_json:
 
         for i, line in tqdm(enumerate(dataset), total=len(dataset)):
+            if i == limit_samples:
+                break
             outputs = llm.chat(line["prompt"], sampling_params=sampling_params)
             for output in outputs[0].outputs:
                 f_json.write({
@@ -145,6 +148,7 @@ if __name__ == "__main__":
     parser = ArgumentParser(description="Evaluate reward model (decoder)")
     parser.add_argument("--model_name", help="Path to the model checkpoint", type=str)
     parser.add_argument("--config_path", help="Path to the config")
+    parser.add_argument("--limit_samples", help="Limit samples", type=int, default=None)
     parser.add_argument("--device", help="device", type=str)
     args = parser.parse_args()
     generate_data(**vars(args))

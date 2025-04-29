@@ -3,44 +3,29 @@ import re
 import csv
 import argparse
 import jsonlines
+from tqdm import tqdm
 from collections import defaultdict
 import random
 
-def parse_model_output(model_output: str) -> str:
-    # model_output = [
-    #     m.strip()
-    #     for m in re.split(
-    #         # r'\n\n|\n',
-    #         r'^###Step \d\. |^###Step \d\: |\n\n###Step \d\. |\n\n###Step \d\: |\n###Step \d\. |\n###Step \d\: '
-    #         r'|^Step \d\. |^Step \d\: |\n\nStep \d\. |\n\nStep \d\: |\nStep \d\. |\nStep \d\: '
-    #         r'|\n\n\d\. |\n\n\d\: |\n\d\. |\n\d\: |\n\* |\n\*\. '
-    #         r'|\n\*\: '
-    #         r'|\n\n',
-    #         r'|\n- |',
-    #         # r'| - |'
-    #         model_output
-    #     )
-    #     if m and len(m.strip()) > 5
-    # ]
+MAX_STEPS = 10
+MIN_STEPS = 4
+PATTERNS = [
+    r'nswer:\n',
+]
 
-    # pattern = re.compile(
-    #     r'\n\s*\n|(?=^(?:Step\s+\d+[:.]|\d+[.)]\s|(?:-\s*)?(?:Option\s+)?[A-Z][\.\)]\s))',
-    #     re.MULTILINE
-    # )
-
+def parse_model_output(model_output: str) -> list:
     pattern = re.compile(
         r'\n\n|\n',
         re.MULTILINE
     )
-
-    steps = [step.strip() for step in pattern.split(model_output) if step.strip()]
+    steps = [step.strip() for step in pattern.split(model_output) if len(step.strip()) > 5]
     return steps
 
 def organize_steps(model_output: list) -> str:
     organized_steps = []
     for i, step in enumerate(model_output):
-        step_start_string = f'<step_{i}>'
-        step_end_string = f'</step_{i}>'
+        step_start_string = f'<paragraph_{i}>'
+        step_end_string = f'</paragraph_{i}>'
         organized_steps.append(f'{step_start_string}\n{step}\n{step_end_string}')
     return "\n\n".join(organized_steps)
 
@@ -51,10 +36,17 @@ def create_benchmark(input_dir, output_dir):
             file_path = os.path.join(input_dir, filename)
             model_name = filename.split('.jsonl')[0]
             with jsonlines.open(file_path, 'r') as file:
-                for line in file:
+                for line in tqdm(file):
                     if line["generation_index"] == 0:
                         line["model_name"] = model_name
+                        if line["choices"]:
+                            line["choices"] = "\n".join([f'{label}. {text}' for label, text in zip(line["choices"]["label"], line["choices"]["text"])])
+                        if any(re.search(pattern, line["model_output"]) for pattern in PATTERNS):
+                            continue
                         line["model_output"] = parse_model_output(line["model_output"])
+                        if len(line["model_output"]) > MAX_STEPS or len(line["model_output"]) < MIN_STEPS:
+                            continue
+                        line["model_output"] = organize_steps(line["model_output"])
                         data[model_name].append(line)
 
     # balancing label per model
@@ -111,10 +103,7 @@ def create_benchmark(input_dir, output_dir):
             "model_name",
         ]
         writer.writerow(header)
-        for element in output_data:
-            if element["choices"]:
-                element["choices"] = "\n".join([f'{label}. {text}' for label, text in zip(element["choices"]["label"], element["choices"]["text"])])
-            element["model_output"] = organize_steps(element["model_output"])
+        for element in tqdm(output_data):
             writer.writerow(
                 [
                     element["dataset_index"],

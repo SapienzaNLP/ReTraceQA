@@ -1,5 +1,0 @@
-model_name: "o1-mini-2024-09-12"
-generation_config:
-  temperature: 1.0
-  max_completion_tokens: 2048
-system_instruction: null

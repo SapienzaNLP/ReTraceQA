@@ -36,23 +36,26 @@ def xfinder_eval(
 
                     if sample['choices']:
                         answer_range = [[l, t] for l,t in zip(sample['choices']['label'], sample['choices']['text'])]
-
                         xfinder_question = f"{sample['question']} Answer Choices: {' '.join(f'({l}) {t}' for l, t in answer_range)}"
-                        
                         answer_type = "alphabet_option"
+                        correct_answer = sample['answer']
+                        model_output = sample['model_output']
                     else:
-                        answer_range = ["True", "False"]
-
-                        xfinder_question = f"{sample['question']} True or False?"
+                        # answer_range = ["True", "False"]
+                        # xfinder_question = f"{sample['question']} True or False?"
+                        answer_range = ["yes", "no"]
+                        xfinder_question = f"{sample['question']} yes or no?"
 
                         answer_type = "categorical_label"
+                        correct_answer = "yes" if sample["answer"] is True else "no"
+                        model_output = sample['model_output']
 
                     result = xfinder_evaluator.evaluate_single_item(
                         question=xfinder_question,
-                        llm_output=sample['model_output'],
+                        llm_output=model_output,
                         answer_range=answer_range,
                         answer_type=answer_type,
-                        correct_answer=str(sample['answer']),
+                        correct_answer=str(correct_answer),
                     )
 
 

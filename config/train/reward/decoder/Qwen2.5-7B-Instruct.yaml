@@ -27,13 +27,3 @@ training_arguments:
   metric_for_best_model: eval_loss
   report_to: wandb
   output_dir: models/reward_model_decoder
-
-# PEFT arguments for the Hugging Face Trainer
-is_peft: True
-peft_arguments:
-  r: 16
-  lora_alpha: 16
-  lora_dropout: 0.05
-  target_modules: ["q_proj", "k_proj", "v_proj"]
-  # modules_to_save: ["lm_head"]
-  task_type: "CAUSAL_LM"

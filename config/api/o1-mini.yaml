@@ -1,0 +1,5 @@
+model_name: "o1-mini"
+generation_config:
+  temperature: 1.0
+  max_completion_tokens: 8192
+system_instruction: null

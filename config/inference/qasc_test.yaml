@@ -1,6 +1,7 @@
 seed: 42
-system_prompt: "You are an expert in commonsense question answering. Given an input question and a set of choices, answer the question by providing a step-by-step reasoning process where each step is separated by '\n\n'. First, generate the reasoning steps. Finally, provide your final answer after '###Answer:'"
-output_dir: inference
+# system_prompt: "You are an expert in commonsense question answering. Given an input question and a set of choices, answer the question by providing a step-by-step reasoning process where each step is separated by '\n\n'. First, generate the reasoning steps. Finally, provide your final answer after '###Answer:'"
+system_prompt: "You are an expert in commonsense question answering. You are given as input a question and a set of choices. First, provide the reasoning process to answer the question. Finally, provide your final answer."
+output_dir: inference_nosteps
 
 sampling_params:
   temperature: 0.7
