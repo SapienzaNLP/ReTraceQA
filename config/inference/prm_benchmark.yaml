@@ -1,0 +1,6 @@
+seed: 42
+mcqa_system_prompt: "You are an expert in commonsense question answering. You are given as input a question and a set of choices. First, provide the reasoning process to answer the question. Finally, provide your final answer."
+bool_system_prompt: "You are an expert in commonsense question answering. You are given as input a yes/no question. First, provide the reasoning process to answer the question. Finally, provide your final answer as 'yes' or 'no'."
+
+input_dir: data/benchmark/original
+output_dir: data/benchmark/models/outputs

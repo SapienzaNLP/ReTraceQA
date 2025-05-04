@@ -10,7 +10,6 @@ wandb
 /reward*/
 /models/
 /inference/
-/api
 
 # Distribution / packaging
 .Python
