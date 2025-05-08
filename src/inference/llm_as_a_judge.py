@@ -13,7 +13,7 @@ from tqdm import tqdm
 from typing import List
 from vllm import LLM, SamplingParams
 
-# os.environ["VLLM_WORKER_MULTIPROC_METHOD"] = "spawn"
+os.environ["VLLM_WORKER_MULTIPROC_METHOD"] = "spawn"
 
 def set_seeds(seed: int = 42):
     random.seed(seed)
@@ -128,7 +128,7 @@ def generate_data(
         if input_file.endswith(".jsonl"):
             with jsonlines.open(os.path.join(input_dir, input_file), 'r') as f:
                 output_path = os.path.join(output_dir, f'output_{input_file.split(".")[0]}_model_{model_name.split("/")[-1]}.jsonl')
-                with jsonlines.open(output_path, 'w') as writer:
+                with jsonlines.open(output_path, 'w', flush=True) as writer:
                     for line in tqdm(f):
                         prompt = create_prompt(
                             question=line["question"],
@@ -140,7 +140,7 @@ def generate_data(
                         )
                         outputs = llm.chat(prompt, sampling_params=sampling_params)
                         for output in outputs[0].outputs:
-                            match = re.search(r"\\boxed\{(.*?)\}", output)
+                            match = re.search(r"\\boxed\{(.*?)\}", output.text)
                             prediction = match.group(1) if match else ""
                             writer.write({
                                 **{key: value for key, value in line.items()}, 
