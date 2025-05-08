@@ -1,6 +1,6 @@
 import os
 import re
-import csv
+import jsonlines
 import json
 import statistics
 from collections import defaultdict
@@ -8,7 +8,7 @@ from argparse import ArgumentParser
 
 def compute_number_of_steps(model_output: str):
     steps = []
-    pattern = r"<paragraph_(\d+)> (.*?) </paragraph_\1>"
+    pattern = r"<paragraph_(\d+)>\n(.*?)\n</paragraph_\1>"
     matches = re.finditer(pattern, model_output, re.DOTALL)
     for match in matches:
         steps.append(match.group(2))
@@ -21,8 +21,7 @@ def compute_stats(
     
     # Load the benchmark file as a TSV
     benchmark_samples = []
-    with open(benchmark_file, "r") as f:
-        reader = csv.DictReader(f, delimiter="\t")
+    with jsonlines.open(benchmark_file, "r") as reader:
         for row in reader:
             benchmark_samples.append(row)
     

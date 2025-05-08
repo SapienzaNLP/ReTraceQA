@@ -13,8 +13,7 @@ def compute_stats(
     
     # Load the benchmark file as a TSV
     benchmark_samples = []
-    with open(benchmark_file, "r") as f:
-        reader = csv.DictReader(f, delimiter="\t")
+    with jsonlines.open(benchmark_file, "r") as reader:
         for row in reader:
             benchmark_samples.append(row)
 

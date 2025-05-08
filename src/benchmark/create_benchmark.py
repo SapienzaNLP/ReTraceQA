@@ -18,7 +18,11 @@ def parse_model_output(model_output: str) -> list:
         r'\n\n|\n',
         re.MULTILINE
     )
-    steps = [step.strip() for step in pattern.split(model_output) if len(step.strip()) > 5]
+    # steps = [step.strip() for step in pattern.split(model_output) if len(step.strip()) > 5]
+    steps = [step.strip() for step in pattern.split(model_output)]
+    if len(steps[-1]) < 10 and len(steps) > 1:
+        steps[-2] = f"{steps[-2]} {steps[-1]}"
+        steps.pop(-1)
     return steps
 
 def organize_steps(model_output: list) -> str:
