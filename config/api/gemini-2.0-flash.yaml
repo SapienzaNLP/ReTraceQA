@@ -1,0 +1,6 @@
+model: "gemini-2.0-flash"
+api_key: "AIzaSyCwG-IBMc_uC7Xg0NNxedvK3_pqv_H0ZzQ"
+generation_config:
+  temperature: 0.0
+  max_output_tokens: 8192
+system_instruction: "You are an expert in carefully analysing step-by-step solutions for commonsense reasoning problems."
