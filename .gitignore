@@ -5,6 +5,7 @@ __pycache__
 notebooks
 /data/*
 runs/*
+logs
 outputs/
 /evaluation/
 wandb

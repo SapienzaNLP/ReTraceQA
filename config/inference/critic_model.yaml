@@ -1,0 +1,9 @@
+seed: 42
+system_prompt: "You are an expert in carefully analysing step-by-step solutions for commonsense reasoning problems."
+
+input_dir: data/benchmark/original
+output_dir: data/benchmark/models/outputs
+
+sampling_params:
+  temperature: 0.0
+  max_tokens: 2048
