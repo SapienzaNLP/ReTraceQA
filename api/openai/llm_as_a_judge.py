@@ -6,7 +6,7 @@ from argparse import ArgumentParser
 from typing import Optional, List
 from transformers import AutoTokenizer
 
-MAX_BATCH_TOKENS = 700000
+MAX_BATCH_TOKENS = 1000000
 
 
 def create_gpt_prompt(
@@ -79,7 +79,7 @@ def create_batch(
     generation_config = config["generation_config"]
     system_instruction = config["system_instruction"]
 
-    dataset_name = input_path.split("/")[-1].split(".")[0]
+    dataset_name = input_path.split("/")[-1].split(".jsonl")[0]
 
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)

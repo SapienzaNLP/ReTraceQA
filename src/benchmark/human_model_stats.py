@@ -1,47 +1,31 @@
-import csv
+import os
 import statistics
 import jsonlines
-from argparse import ArgumentParser
+import json
 import re
+from argparse import ArgumentParser
+from collections import defaultdict
 
 
-def compute_stats(
-    benchmark_file: str,
-    prediction_file: str,
-    limit_samples: int = None,
-):
-    
-    # Load the benchmark file as a TSV
-    benchmark_samples = []
-    with jsonlines.open(benchmark_file, "r") as reader:
-        for row in reader:
-            benchmark_samples.append(row)
+def compute_stats(benchmark_samples, prediction_samples, prediction_file):
+    accuracies, corrects, errors = [], [], []
+    num_bad_instances = 0
 
-    # Load the critic file as a JSONLines
-    prediction_samples = []
-    with jsonlines.open(prediction_file, "r") as f:
-        for row in f:
-            prediction_samples.append(row)
-    
-    accuracies = []
-    corrects = []
-    errors = []
-    num_bad_instances= 0
-    for i, (b, c) in enumerate(zip(benchmark_samples, prediction_samples)):
-        if i == limit_samples:
-            break
+    for b, c in zip(benchmark_samples, prediction_samples):
         human_annotation = str(b["annotation"])
-        if "o1" in prediction_file:
+        if "o1-mini" in prediction_file or "4o" in prediction_file:
             match = re.search(r"\\boxed\{(.*?)\}", c["response"]["body"]["choices"][0]["message"]["content"])
             prediction_annotation = match.group(1) if match else ""
-        elif "deepseek" in prediction_file:
+        elif "deepseek-reasoner" in prediction_file:
             match = re.search(r"\\boxed\{(.*?)\}", c["choices"][0]["message"]["content"])
             prediction_annotation = match.group(1) if match else ""
         else:
-            prediction_annotation = c["prediction"]
+            prediction_annotation = c.get("prediction", "")
+
         if "ERROR" in b["flag"]:
             num_bad_instances += 1
             continue
+
         if human_annotation == prediction_annotation:
             accuracies.append(1)
             if human_annotation == "-1" and prediction_annotation == "-1":
@@ -54,22 +38,84 @@ def compute_stats(
                 corrects.append(0)
             else:
                 errors.append(0)
-            
-    precision = statistics.mean(corrects) if corrects else 0
-    recall = statistics.mean(errors) if errors else 0
-    f1_score = (2 * precision * recall) / (precision + recall) if (precision + recall) > 0 else 0
 
-    print(f"Corrects: {precision:.2f}")
-    print(f"Errors: {recall:.2f}")
-    print(f"F1 Score: {f1_score:.2f}")
-    print(f"Accuracy: {statistics.mean(accuracies):.2f}")
-    print(f"Number bad instances: {num_bad_instances}")
-    print(f'Percentage of bad instances: {num_bad_instances / len(benchmark_samples) * 100:.2f}%')
+    corrects = statistics.mean(corrects) if corrects else 0
+    errors = statistics.mean(errors) if errors else 0
+    f1_score = (2 * corrects * errors) / (corrects + errors) if (corrects + errors) > 0 else 0
+    accuracy = statistics.mean(accuracies) if accuracies else 0
+
+    return {
+        "corrects": round(corrects, 4),
+        "errors": round(errors, 4),
+        "f1_score": round(f1_score, 4),
+        "accuracy": round(accuracy, 4),
+        "num_bad_instances": num_bad_instances,
+        "percentage_bad": round(num_bad_instances / len(benchmark_samples) * 100, 2)
+    }
+
+
+def mean_stats(list_of_stats):
+    keys = ["corrects", "errors", "f1_score", "accuracy"]
+    averaged = {}
+    for key in keys:
+        averaged[key] = round(statistics.mean(s[key] for s in list_of_stats), 4)
+    averaged["num_models"] = len(list_of_stats)
+    return averaged
+
+
+def main(benchmark_file, models_output_dir, output_dir):
+    dataset_name = os.path.basename(benchmark_file).replace(".jsonl", "")
+    with jsonlines.open(benchmark_file, "r") as reader:
+        benchmark_samples = list(reader)
+
+    dataset_output_dir = os.path.join(output_dir, dataset_name)
+    os.makedirs(dataset_output_dir, exist_ok=True)
+
+    role_aggregate_stats = defaultdict(list)
+
+    for model_name in os.listdir(models_output_dir):
+        model_path = os.path.join(models_output_dir, model_name)
+        if not os.path.isdir(model_path):
+            continue
+
+        for role in ["critic", "judge"]:
+            role_path = os.path.join(model_path, role)
+            if not os.path.isdir(role_path):
+                continue
+
+            results = {}
+            for file in os.listdir(role_path):
+                if dataset_name not in file:
+                    continue
+                file_path = os.path.join(role_path, file)
+                with jsonlines.open(file_path, "r") as f:
+                    prediction_samples = list(f)
+
+                stats = compute_stats(benchmark_samples, prediction_samples, file_path)
+                results[file] = stats
+                role_aggregate_stats[role].append(stats)
+
+                print(f"Processed {file} ({model_name}/{role})")
+
+            # Save this model's results for the role
+            out_file = os.path.join(dataset_output_dir, f"{model_name}_{role}_stats.json")
+            with open(out_file, "w") as fout:
+                json.dump(results, fout, indent=2)
+            print(f"Saved stats to {out_file}")
+
+    # Save averaged statistics across models for each role
+    for role, stats_list in role_aggregate_stats.items():
+        avg_stats = mean_stats(stats_list)
+        avg_file = os.path.join(dataset_output_dir, f"average_{role}_stats.json")
+        with open(avg_file, "w") as f:
+            json.dump(avg_stats, f, indent=2)
+        print(f"Saved average stats for {role} to {avg_file}")
+
 
 if __name__ == "__main__":
-    parser = ArgumentParser(description="Create batches for GPT APIs.")
-    parser.add_argument("--benchmark_file", type=str, required=True, help="Path containing the input data.")
-    parser.add_argument("--prediction_file", type=str, required=True, help="Path containing the prediction data.")
-    parser.add_argument("--limit_samples", type=int, default=None, help="Sample limit.")
+    parser = ArgumentParser()
+    parser.add_argument("--benchmark_file", type=str, required=True, help="Path to the benchmark .jsonl file.")
+    parser.add_argument("--models_output_dir", type=str, default="data/benchmark/models/outputs", help="Path to model outputs.")
+    parser.add_argument("--output_dir", type=str, default="data/benchmark/models/stats", help="Path to store computed statistics.")
     args = parser.parse_args()
-    compute_stats(**vars(args))
+    main(args.benchmark_file, args.models_output_dir, args.output_dir)
