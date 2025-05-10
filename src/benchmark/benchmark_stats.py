@@ -8,7 +8,7 @@ from argparse import ArgumentParser
 
 def compute_number_of_steps(model_output: str):
     steps = []
-    pattern = r"<paragraph_(\d+)>\n(.*?)\n</paragraph_\1>"
+    pattern = r"<paragraph_(\d+)>\n(.*?)\n</paragraph_(\d+)>"
     matches = re.finditer(pattern, model_output, re.DOTALL)
     for match in matches:
         steps.append(match.group(2))
@@ -89,12 +89,12 @@ def compute_stats(
         global_stats["percentage_incorrect_instances"] = num_incorrect / (len(benchmark_samples) - num_bad_instances) * 100
         global_stats["avg_number_of_correct_steps"] = statistics.mean(correct_number_of_steps) if correct_number_of_steps else 0
         global_stats["avg_number_of_incorrect_steps"] = statistics.mean(incorrect_number_of_steps) if incorrect_number_of_steps else 0
-        global_stats["percentage_of_instances_with_at_least_3_correct_steps"] = len([1 for c in correct_number_of_steps if c >= 3]) / (len(benchmark_samples) - num_bad_instances) * 100
-        global_stats["percentage_of_instances_with_at_least_3_incorrect_steps"] = len([1 for c in incorrect_number_of_steps if c >= 3]) / (len(benchmark_samples) - num_bad_instances) * 100
-        global_stats["percentage_of_instances_with_at_least_5_correct_steps"] = len([1 for c in correct_number_of_steps if c >= 5]) / (len(benchmark_samples) - num_bad_instances) * 100
-        global_stats["percentage_of_instances_with_at_least_5_incorrect_steps"] = len([1 for c in incorrect_number_of_steps if c >= 5]) / (len(benchmark_samples) - num_bad_instances) * 100
-        global_stats["percentage_of_instances_with_at_least_10_correct_steps"] = len([1 for c in correct_number_of_steps if c >= 10]) / (len(benchmark_samples) - num_bad_instances) * 100
-        global_stats["percentage_of_instances_with_at_least_10_incorrect_steps"] = len([1 for c in incorrect_number_of_steps if c >= 10]) / (len(benchmark_samples) - num_bad_instances) * 100
+        # global_stats["percentage_of_instances_with_at_least_3_correct_steps"] = len([1 for c in correct_number_of_steps if c >= 3]) / (len(benchmark_samples) - num_bad_instances) * 100
+        # global_stats["percentage_of_instances_with_at_least_3_incorrect_steps"] = len([1 for c in incorrect_number_of_steps if c >= 3]) / (len(benchmark_samples) - num_bad_instances) * 100
+        # global_stats["percentage_of_instances_with_at_least_5_correct_steps"] = len([1 for c in correct_number_of_steps if c >= 5]) / (len(benchmark_samples) - num_bad_instances) * 100
+        # global_stats["percentage_of_instances_with_at_least_5_incorrect_steps"] = len([1 for c in incorrect_number_of_steps if c >= 5]) / (len(benchmark_samples) - num_bad_instances) * 100
+        # global_stats["percentage_of_instances_with_at_least_10_correct_steps"] = len([1 for c in correct_number_of_steps if c >= 10]) / (len(benchmark_samples) - num_bad_instances) * 100
+        # global_stats["percentage_of_instances_with_at_least_10_incorrect_steps"] = len([1 for c in incorrect_number_of_steps if c >= 10]) / (len(benchmark_samples) - num_bad_instances) * 100
 
         for model_name, stat in model_stats.items():
             for stat_name, stat_value in stat.items():

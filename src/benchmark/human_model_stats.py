@@ -26,18 +26,23 @@ def compute_stats(benchmark_samples, prediction_samples, prediction_file):
             num_bad_instances += 1
             continue
 
+        ## compute corrects and errors for F1-score.
         if human_annotation == prediction_annotation:
-            accuracies.append(1)
             if human_annotation == "-1" and prediction_annotation == "-1":
                 corrects.append(1)
             if human_annotation != "-1" and prediction_annotation != "-1":
                 errors.append(1)
         else:
-            accuracies.append(0)
             if human_annotation == "-1":
                 corrects.append(0)
             else:
                 errors.append(0)
+        
+        ## compute trace-level accuracy.
+        if (human_annotation == "-1" and prediction_annotation == "-1") or (human_annotation != "-1" and prediction_annotation != "-1"):
+            accuracies.append(1)
+        else:
+            accuracies.append(0)
 
     corrects = statistics.mean(corrects) if corrects else 0
     errors = statistics.mean(errors) if errors else 0
