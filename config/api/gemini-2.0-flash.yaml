@@ -1,5 +1,5 @@
 model: "gemini-2.0-flash"
-api_key: "AIzaSyCwG-IBMc_uC7Xg0NNxedvK3_pqv_H0ZzQ"
+api_key: null
 generation_config:
   temperature: 0.0
   max_output_tokens: 8192
