@@ -78,7 +78,7 @@ def main(benchmark_file, models_output_dir, output_dir):
         if not os.path.isdir(model_path):
             continue
 
-        for role in ["critic", "judge"]:
+        for role in ["critic", "judge", "prm"]:
             role_path = os.path.join(model_path, role)
             if not os.path.isdir(role_path):
                 continue

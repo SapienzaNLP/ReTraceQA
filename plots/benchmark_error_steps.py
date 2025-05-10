@@ -40,7 +40,7 @@ bins = np.arange(0, 11) - 0.5
 
 # Plot settings
 plt.figure(figsize=(10, 6))
-plt.grid(axis='y', linestyle='--', alpha=0.7)
+plt.grid(axis='x', linestyle='--', alpha=0.7)
 
 # Define histogram plotting function with a unique style
 def plot_hist(data, label, color, linestyle, marker):
@@ -55,10 +55,11 @@ plot_hist(qasc_errors, 'QASC', '#2ca02c', '-.', 'D')
 plot_hist(StrategyQA_errors, 'StrategyQA', '#d62728', ':', '^')
 
 # Final adjustments
-plt.xlabel('Error Position', fontsize=12)
-plt.ylabel('Normalized Frequency', fontsize=12)
-plt.xticks(np.arange(0, 10, 1))
-plt.legend(frameon=True)
-plt.title('Distribution of Error Positions Across Datasets', fontsize=14)
+plt.xlabel('Step Error Position', fontsize=20)
+plt.ylabel('Frequency', fontsize=20)
+plt.xticks(np.arange(0, 10, 1), fontsize=16)
+plt.yticks(fontsize=16)
+plt.legend(frameon=True, fontsize=14)
+plt.title('Distribution of Error Positions - Human', fontsize=22)
 plt.tight_layout()
 plt.savefig('plots/img/benchmark_error_steps.pdf', dpi=300)

@@ -37,7 +37,7 @@ def format_query(question: str, choices: str):
 
 def parse_model_output_for_prm(model_output: str):
     steps = []
-    pattern = r"<paragraph_(\d+)>\n(.*?)\n</paragraph_\1>"
+    pattern = r"<paragraph_(\d+)>\n(.*?)\n</paragraph_(\d+)>"
     matches = re.finditer(pattern, model_output, re.DOTALL)
     for match in matches:
         steps.append(match.group(2))
@@ -57,7 +57,7 @@ def qwen_prm_inference(
 
     set_seeds(seed)
 
-    output_dir = f'{output_dir}/{model_name.split("/")[-1]}'
+    output_dir = f'{output_dir}/{model_name.split("/")[-1]}/prm'
 
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)

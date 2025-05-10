@@ -10,9 +10,9 @@ from transformers import AutoTokenizer
 from tqdm import tqdm
 from argparse import ArgumentParser
 from src.model_utils.prm_model import PRM_MODEL
-from src.model_utils.io_utils import prepare_input, prepare_batch_input_for_model, derive_step_rewards
+from src.model_utils.io_utils import prepare_input, derive_step_rewards
 
-THRESHOLD = 0.5
+THRESHOLD = 0.2
 
 def set_seeds(seed: int = 42):
     random.seed(seed)
@@ -37,7 +37,7 @@ def format_query(question: str, choices: str):
 
 def parse_model_output_for_prm(model_output: str):
     steps = []
-    pattern = r"<paragraph_(\d+)>\n(.*?)\n</paragraph_\1>"
+    pattern = r"<paragraph_(\d+)>\n(.*?)\n</paragraph_(\d+)>"
     matches = re.finditer(pattern, model_output, re.DOTALL)
     for match in matches:
         steps.append(match.group(2))
@@ -56,13 +56,18 @@ def qwen_prm_inference(
 
     set_seeds(seed)
 
-    output_dir = f'{output_dir}/{model_name.split("/")[-1]}'
+    output_dir = f'{output_dir}/{model_name.split("/")[-1]}/prm'
 
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
 
     tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True)
-    model = PRM_MODEL.from_pretrained(model_name, device_map="auto").eval()
+    model = PRM_MODEL.from_pretrained(
+        model_name, 
+        device_map="auto", 
+        torch_dtype=torch.bfloat16,
+        trust_remote_code=True,
+    ).eval()
 
     for input_file in os.listdir(input_dir):
         if input_file.endswith(".jsonl"):
@@ -97,7 +102,7 @@ if __name__ == "__main__":
         "--model_name", 
         help="Path to the model or model identifier from huggingface.co/models",
         type=str,
-        default="Skywork/Skywork-o1-Open-PRM-Qwen-2.5-1.5B"
+        default="Skywork/Skywork-o1-Open-PRM-Qwen-2.5-7B"
     )
     parser.add_argument("--config_path", help="Path to config of the Skywork PRM model.", type=str)
     args = parser.parse_args()
