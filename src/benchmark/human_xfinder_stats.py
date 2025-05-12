@@ -7,6 +7,7 @@ from argparse import ArgumentParser
 
 def compute_stats(benchmark_samples):
     accuracies = []
+    error_precisions = []
     num_bad_instances = 0
 
     for b in benchmark_samples:
@@ -22,11 +23,20 @@ def compute_stats(benchmark_samples):
             accuracies.append(1)
         else:
             accuracies.append(0)
+        
+        ## compute trace-level error detection.
+        if human_annotation != "-1":
+            if xfinder_accuracy != 1:
+                error_precisions.append(1)
+            else:
+                error_precisions.append(0)
 
     accuracy = statistics.mean(accuracies) if accuracies else 0
+    error_precision = statistics.mean(error_precisions) if error_precisions else 0
 
     return {
         "accuracy": round(accuracy, 4),
+        "error_precision": round(error_precision, 4),
         "num_bad_instances": num_bad_instances,
         "percentage_bad": round(num_bad_instances / len(benchmark_samples) * 100, 2)
     }
