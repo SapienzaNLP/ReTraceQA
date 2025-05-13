@@ -8,7 +8,7 @@ from collections import defaultdict
 
 
 def compute_stats(benchmark_samples, prediction_samples, prediction_file):
-    accuracies, error_precisions, corrects, errors = [], [], [], []
+    accuracies, error_recalls, corrects, errors = [], [], [], []
     num_bad_instances = 0
 
     for b, c in zip(benchmark_samples, prediction_samples):
@@ -47,23 +47,23 @@ def compute_stats(benchmark_samples, prediction_samples, prediction_file):
         ## compute trace-level error detection.
         if human_annotation != "-1":
             if prediction_annotation != "-1":
-                error_precisions.append(1)
+                error_recalls.append(1)
             else:
-                error_precisions.append(0)
+                error_recalls.append(0)
 
 
     corrects = statistics.mean(corrects) if corrects else 0
     errors = statistics.mean(errors) if errors else 0
     f1_score = (2 * corrects * errors) / (corrects + errors) if (corrects + errors) > 0 else 0
     accuracy = statistics.mean(accuracies) if accuracies else 0
-    error_precision = statistics.mean(error_precisions) if error_precisions else 0
+    error_recall = statistics.mean(error_recalls) if error_recalls else 0
 
     return {
         "corrects": round(corrects, 4),
         "errors": round(errors, 4),
         "f1_score": round(f1_score, 4),
         "accuracy": round(accuracy, 4),
-        "error_precision": round(error_precision, 4),
+        "error_recall": round(error_recall, 4),
         "num_bad_instances": num_bad_instances,
         "percentage_bad": round(num_bad_instances / len(benchmark_samples) * 100, 2)
     }
