@@ -6,7 +6,7 @@ from argparse import ArgumentParser
 from typing import Optional, List
 from transformers import AutoTokenizer
 
-MAX_BATCH_TOKENS = 700000
+MAX_BATCH_TOKENS = 1000000
 
 
 def create_gpt_prompt(
