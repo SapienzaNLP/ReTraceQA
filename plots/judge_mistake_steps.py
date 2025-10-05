@@ -21,7 +21,7 @@ def compute_number_of_steps(model_output: str):
 
 commonsense_qa_errors = {4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0}
 commonsense_qa_steps = {4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0}
-with jsonlines.open("/home/francesco/llm-reasoning-verifier/data/benchmark/models/outputs/o1-mini/judge/output_batch_api_data_commonsense_qa_range_0_1136_model_o1-mini.jsonl", "r") as judge_reader, \
+with jsonlines.open("/home/francesco/ReTraceQA/data/benchmark/models/outputs/o1-mini/judge/output_batch_api_data_commonsense_qa_range_0_1136_model_o1-mini.jsonl", "r") as judge_reader, \
     jsonlines.open("data/benchmark/annotated/commonsense_qa.jsonl", "r") as human_reader:
     for judge_row, human_row in zip(judge_reader, human_reader):
         match = re.search(r"\\boxed\{(.*?)\}", judge_row["response"]["body"]["choices"][0]["message"]["content"])
@@ -47,7 +47,7 @@ for k,v in  commonsense_qa_steps.items():
 
 openbookqa_errors = {4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0}
 openbookqa_steps = {4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0}
-with jsonlines.open("/home/francesco/llm-reasoning-verifier/data/benchmark/models/outputs/o1-mini/judge/output_batch_api_data_openbookqa_range_0_447_model_o1-mini.jsonl", "r") as judge_reader, \
+with jsonlines.open("/home/francesco/ReTraceQA/data/benchmark/models/outputs/o1-mini/judge/output_batch_api_data_openbookqa_range_0_447_model_o1-mini.jsonl", "r") as judge_reader, \
     jsonlines.open("data/benchmark/annotated/openbookqa.jsonl", "r") as human_reader:
     for judge_row, human_row in zip(judge_reader, human_reader):
         match = re.search(r"\\boxed\{(.*?)\}", judge_row["response"]["body"]["choices"][0]["message"]["content"])
@@ -73,7 +73,7 @@ for k,v in  openbookqa_steps.items():
 
 qasc_errors = {4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0}
 qasc_steps = {4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0}
-with jsonlines.open("/home/francesco/llm-reasoning-verifier/data/benchmark/models/outputs/o1-mini/judge/output_batch_api_data_qasc_range_0_509_model_o1-mini.jsonl", "r") as judge_reader, \
+with jsonlines.open("/home/francesco/ReTraceQA/data/benchmark/models/outputs/o1-mini/judge/output_batch_api_data_qasc_range_0_509_model_o1-mini.jsonl", "r") as judge_reader, \
     jsonlines.open("data/benchmark/annotated/qasc.jsonl", "r") as human_reader:
     for judge_row, human_row in zip(judge_reader, human_reader):
         match = re.search(r"\\boxed\{(.*?)\}", judge_row["response"]["body"]["choices"][0]["message"]["content"])
@@ -99,7 +99,7 @@ for k,v in  qasc_steps.items():
 
 StrategyQA_errors = {4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0}
 StrategyQA_steps = {4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0}
-with jsonlines.open("/home/francesco/llm-reasoning-verifier/data/benchmark/models/outputs/o1-mini/judge/output_batch_api_data_StrategyQA_range_0_683_model_o1-mini.jsonl", "r") as judge_reader, \
+with jsonlines.open("/home/francesco/ReTraceQA/data/benchmark/models/outputs/o1-mini/judge/output_batch_api_data_StrategyQA_range_0_683_model_o1-mini.jsonl", "r") as judge_reader, \
     jsonlines.open("data/benchmark/annotated/StrategyQA.jsonl", "r") as human_reader:
     for judge_row, human_row in zip(judge_reader, human_reader):
         match = re.search(r"\\boxed\{(.*?)\}", judge_row["response"]["body"]["choices"][0]["message"]["content"])

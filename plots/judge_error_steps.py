@@ -5,7 +5,7 @@ import jsonlines
 import re
 
 commonsense_qa_errors = []
-with jsonlines.open("/home/francesco/llm-reasoning-verifier/data/benchmark/models/outputs/o1-mini/judge/output_batch_api_data_commonsense_qa_range_0_1136_model_o1-mini.jsonl", "r") as reader:
+with jsonlines.open("/home/francesco/ReTraceQA/data/benchmark/models/outputs/o1-mini/judge/output_batch_api_data_commonsense_qa_range_0_1136_model_o1-mini.jsonl", "r") as reader:
     for row in reader:
         match = re.search(r"\\boxed\{(.*?)\}", row["response"]["body"]["choices"][0]["message"]["content"])
         annotation = match.group(1) if match else ""
@@ -13,7 +13,7 @@ with jsonlines.open("/home/francesco/llm-reasoning-verifier/data/benchmark/model
             commonsense_qa_errors.append(int(annotation))
 
 openbookqa_errors = []
-with jsonlines.open("/home/francesco/llm-reasoning-verifier/data/benchmark/models/outputs/o1-mini/judge/output_batch_api_data_openbookqa_range_0_447_model_o1-mini.jsonl", "r") as reader:
+with jsonlines.open("/home/francesco/ReTraceQA/data/benchmark/models/outputs/o1-mini/judge/output_batch_api_data_openbookqa_range_0_447_model_o1-mini.jsonl", "r") as reader:
     for row in reader:
         match = re.search(r"\\boxed\{(.*?)\}", row["response"]["body"]["choices"][0]["message"]["content"])
         annotation = match.group(1) if match else ""
@@ -21,7 +21,7 @@ with jsonlines.open("/home/francesco/llm-reasoning-verifier/data/benchmark/model
             openbookqa_errors.append(int(annotation))
 
 qasc_errors = []
-with jsonlines.open("/home/francesco/llm-reasoning-verifier/data/benchmark/models/outputs/o1-mini/judge/output_batch_api_data_qasc_range_0_509_model_o1-mini.jsonl", "r") as reader:
+with jsonlines.open("/home/francesco/ReTraceQA/data/benchmark/models/outputs/o1-mini/judge/output_batch_api_data_qasc_range_0_509_model_o1-mini.jsonl", "r") as reader:
     for row in reader:
         match = re.search(r"\\boxed\{(.*?)\}", row["response"]["body"]["choices"][0]["message"]["content"])
         annotation = match.group(1) if match else ""
@@ -29,7 +29,7 @@ with jsonlines.open("/home/francesco/llm-reasoning-verifier/data/benchmark/model
             qasc_errors.append(int(annotation))
 
 StrategyQA_errors = []
-with jsonlines.open("/home/francesco/llm-reasoning-verifier/data/benchmark/models/outputs/o1-mini/judge/output_batch_api_data_StrategyQA_range_0_683_model_o1-mini.jsonl", "r") as reader:
+with jsonlines.open("/home/francesco/ReTraceQA/data/benchmark/models/outputs/o1-mini/judge/output_batch_api_data_StrategyQA_range_0_683_model_o1-mini.jsonl", "r") as reader:
     for row in reader:
         match = re.search(r"\\boxed\{(.*?)\}", row["response"]["body"]["choices"][0]["message"]["content"])
         annotation = match.group(1) if match else ""

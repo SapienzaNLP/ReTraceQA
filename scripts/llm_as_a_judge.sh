@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=llm_as_a_judge                   # Job name
-#SBATCH -o /leonardo/home/userexternal/fmolfese/llm-reasoning-verifier/logs/llm_as_a_judge.out       # Name of stdout output file
-#SBATCH -e /leonardo/home/userexternal/fmolfese/llm-reasoning-verifier/logs/llm_as_a_judge.err     # Name of stderr error file
+#SBATCH -o /leonardo/home/userexternal/fmolfese/ReTraceQA/logs/llm_as_a_judge.out       # Name of stdout output file
+#SBATCH -e /leonardo/home/userexternal/fmolfese/ReTraceQA/logs/llm_as_a_judge.err     # Name of stderr error file
 
 #SBATCH -A IscrC_NCKB
 #SBATCH -p boost_usr_prod
@@ -12,7 +12,7 @@
 #SBATCH --gres=gpu:4
 #SBATCH --exclusive
 
-cd /leonardo/home/userexternal/fmolfese/llm-reasoning-verifier
+cd /leonardo/home/userexternal/fmolfese/ReTraceQA
 source .env/bin/activate
 module load cuda/12.1
 export HF_HOME=$SCRATCH/hf_cache

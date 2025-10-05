@@ -101,14 +101,14 @@ with open("README.md", "r") as fh:
     long_description = fh.read()
 
 setuptools.setup(
-    name="llm-reasoning-verifier",
+    name="ReTraceQA",
     version=VERSION["VERSION"],
     author="Francesco Maria Molfese",
     author_email="molfese@diag.uniroma1.it",
     description="LLM Reasoning Verifier",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/framolfese/llm-reasoning-verifier",
+    url="https://github.com/framolfese/ReTraceQA",
     keywords="deep learning reasoning evaluation large language models",
     packages=setuptools.find_packages(),
     include_package_data=True,
