@@ -24,7 +24,6 @@ Official repository for the ACL 2026 (main conference) paper **"ReTraceQA: Evalu
 - [Main Functionalities](#main-functionalities)
   - [Inference](#inference)
   - [Evaluation](#evaluation)
-  - [Training](#training)
   - [Benchmarking](#benchmarking)
 - [Project Structure](#project-structure)
 - [Citation](#citation)
