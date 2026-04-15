@@ -99,6 +99,12 @@ python src/inference/qwen_prm_inference.py \
     --config_path config/inference/prm_benchmark.yaml
 ```
 
+### ReTraceQA outputs used in the paper
+
+ReTraceQA items aligned with PRM, along with outputs from LLM-as-a-Judge models:
+
+- [DRIVE LINK](https://drive.google.com/file/d/1KAAUPpR9vg3XLpbojzGOjfwzKIsPQS4P/view?usp=drive_link)
+
 ---
 
 ## Reproducing Results
