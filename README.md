@@ -69,7 +69,7 @@ The benchmark includes:
 
 ### Generate Reasoning Traces
 
-Run inference on a commonsense question answering dataset as follows:
+Run inference for a given model on a commonsense question answering dataset as follows:
 
 ```bash
 python src/inference/inference.py \
@@ -260,16 +260,16 @@ Evaluation tools for different metrics and methods:
 
 ```
 ReTraceQA/
-├── api/                          # API integrations (OpenAI, DeepSeek, Gemini)
+├── api/                        # API integrations (OpenAI, DeepSeek, Gemini)
 │   ├── openai/
 │   ├── deepseek/
 │   └── gemini/
-├── config/                       # Configuration files
-│   ├── inference/               # Inference configs for different datasets
-│   ├── eval/                    # Evaluation configs
-│   └── api/                     # API configs
-├── data/                        # Dataset storage (not included in repo)
-├── src/                         # Source code
+├── config/                     # Configuration files
+│   ├── inference/              # Inference configs for different datasets
+│   ├── eval/                   # Evaluation configs
+│   └── api/                    # API configs
+├── data/                       # Dataset storage (not included in repo)
+├── src/                        # Source code
 │   ├── inference/              # Inference scripts (PRM, critic, judge)
 │   ├── evaluation/             # Evaluation scripts
 │   ├── models/                 # Custom model implementations
@@ -277,8 +277,8 @@ ReTraceQA/
 │   ├── benchmark/              # Benchmarking utilities
 │   ├── model_utils/            # Model utilities and helpers
 │   └── agreement/              # Agreement analysis tools
-├── scripts/                     # Bash scripts for running experiments
-├── plots/                       # Plotting and visualization scripts
+├── scripts/                    # Bash scripts for running experiments
+├── plots/                      # Plotting and visualization scripts
 ├── requirements.txt            # Python dependencies
 └── setup.py                    # Package setup
 ```
